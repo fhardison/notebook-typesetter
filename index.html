@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket notebook press</title>
+<meta name="claude:search" content="A tool that turns markdown into a PDF sized for a pocket notebook. Paste markdown, pick a size such as Traveler's Notebook, Passport, Field Notes, A6 or custom, preview the pages, and save a PDF. It also lays out fold-and-staple booklets and cut sheets with crop marks on Letter, A4 or larger paper. Kraft-brown stationery look; also called a booklet maker, imposition tool or markdown to PDF converter.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--kraft:light-dark(#cfa873,#33271a);--desk:light-dark(#e2c69d,#241b12);--bg:light-dark(#fff,#17120d);--ink:light-dark(#1b140c,#f3e8d8);--soft:light-dark(#5b4a35,#c3ae90);--line:light-dark(#1b140c33,#f3e8d833);--pen:light-dark(#1d3fb8,#9db4ff);--btn:light-dark(#1b140c,#f3e8d8);--btnink:light-dark(#fff,#1b140c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;font-weight:600}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:22px}
+.g{padding-inline:max(16px,3vw)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button,select,input[type=number]{min-height:44px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);padding:0 12px;width:100%}
+button{cursor:pointer;width:auto}
+.go{background:var(--btn);color:var(--btnink);border-color:transparent;font-weight:600;padding-inline:22px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--kraft);padding-block:24px 0}header p{margin:6px 0 0;max-width:60ch}
+#sizes{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding-block:16px 0;border:0;margin:0}
+#sizes label{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 10px 12px;cursor:pointer;text-align:center;font-size:14px;line-height:1.25;border-radius:6px 6px 0 0}
+#sizes input{position:absolute;opacity:0}#sizes i{display:block;background:var(--bg);border-radius:0 4px 4px 0;border-left:5px solid var(--ink);opacity:.72}
+#sizes b{font-weight:500;display:block}#sizes label:has(:checked){background:var(--bg)}#sizes label:has(:checked) i{background:var(--pen);opacity:1}
+#sizes label:has(:focus-visible){outline:3px solid var(--pen);outline-offset:-3px}
+#sizes small{font-size:13px;white-space:nowrap}
+</style>
+<header class="g"><h1>Pocket notebook press</h1><p>Paste markdown, pick your notebook, save a PDF at that exact size or as a booklet to fold and trim.</p>
+<div id="sizes" role="radiogroup" aria-label="Notebook size"></div></header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#left{padding-block:20px 28px;display:grid;gap:20px;align-content:start}
+#right{background:var(--desk);padding-block:20px 100px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#right{min-height:100vh}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row h2{margin-right:auto}
+#md{width:100%;height:min(46vh,430px);border:1.5px solid var(--line);border-radius:4px;background:transparent;padding:12px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical;display:block}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;align-items:end}.f label:not(.ck){font-size:14px;display:block;color:var(--soft)}.f label>*{color:var(--ink);font-size:16px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;grid-column:1/-1}.ck input{width:22px;height:22px;accent-color:var(--pen);flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:5px;overflow:hidden}
+.seg label{position:relative;display:grid;place-items:center;text-align:center;min-height:48px;padding:4px 6px;cursor:pointer;line-height:1.15}.seg input{position:absolute;opacity:0}
+.seg label:has(:checked){background:var(--btn);color:var(--btnink)}.seg label:has(:focus-visible){outline:3px solid var(--pen);outline-offset:-4px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:18px}details summary::before{content:"+";width:1.2em;color:var(--pen)}details[open] summary::before{content:"–"}
+</style>
+<main><section id="left" class="g">
+<div class="row"><h2>Markdown</h2><button id="brk">Page break</button><button id="open">Open .md</button><input type="file" id="file" accept=".md,.markdown,.txt,text/*" hidden></div>
+<textarea id="md" aria-label="Markdown" spellcheck="false"></textarea>
+<h2>Output</h2>
+<div class="seg" role="radiogroup" aria-label="Output"><label><input type="radio" name="mode" id="m1" value="single">Notebook-size pages</label><label><input type="radio" name="mode" id="m2" value="booklet">Fold-up booklet</label><label><input type="radio" name="mode" id="m3" value="cut">Loose pages to cut</label></div>
+<div class="f" id="paperbox">
+<label>Printer paper<select id="paper"></select></label>
+<label>Two-sided setting<select id="flip"><option value="long">Flip on long edge</option><option value="short">Flip on short edge</option></select></label>
+<label id="sigl">Sheets per fold<select id="sig"><option value="0">All in one</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
+<label class="ck" id="repl"><input type="checkbox" id="rep"><span>Print a complete copy in every space on the paper</span></label></div>
+<div class="f" id="custom" hidden><label>Width<input type="number" id="cw" min="1" step="any"></label><label>Height<input type="number" id="ch" min="1" step="any"></label><label>Unit<select id="cu"><option value="mm">mm</option><option value="in">inches</option></select></label></div>
+<details open><summary>Type and margins</summary><div class="f">
+<label>Typeface<select id="fam"><option value="ser">Gentium (serif)</option><option value="san">Source Sans</option></select></label>
+<label>Text size, pt<input type="number" id="fs" min="5" max="18" step="0.5"></label>
+<label>Line spacing<input type="number" id="lh" min="1" max="2.5" step="0.05"></label>
+<label>Inside margin, mm<input type="number" id="mi" min="0" max="50" step="0.5"></label>
+<label>Outside margin, mm<input type="number" id="mo" min="0" max="50" step="0.5"></label>
+<label>Top margin, mm<input type="number" id="mt" min="0" max="60" step="0.5"></label>
+<label>Bottom margin, mm<input type="number" id="mb" min="0" max="60" step="0.5"></label>
+<label>Page numbers<select id="pn"><option value="center">Centered</option><option value="outer">Outside corner</option><option value="none">None</option></select></label>
+<label>Extra note pages<input type="number" id="xp" min="0" max="200" step="1"></label>
+<label>Note page style<select id="pat"><option value="none">Blank</option><option value="lines">Lined</option><option value="dots">Dot grid</option><option value="grid">Graph</option></select></label>
+<label class="ck"><input type="checkbox" id="h1p"><span>Start each main heading on a new page</span></label></div></details>
+</section>
+<style>
+#bar{position:sticky;top:0;z-index:2;background:var(--desk);padding-block:8px;margin-bottom:8px}
+#stat{margin:0;font-weight:500;flex:1 1 180px}#msg{margin:0 0 12px;max-width:65ch}#msg:empty{display:none}
+#view{display:flex;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden}#view button{border:0;border-radius:0;background:none;padding-inline:14px}#view [aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+#pages{display:flex;flex-wrap:wrap;gap:22px;padding-bottom:18px}
+#pages figure{margin:0;flex:none}#pages figcaption{font-size:14px;padding-top:6px}
+#pages .s{display:flex;box-shadow:0 2px 0 #0003,0 10px 24px #0003;background:#fff;width:max-content}
+#pages svg{display:block;background:#fff;color:#111}#pages svg+svg{border-left:1px solid #0002}
+#pages text{white-space:pre;font-kerning:normal;font-variant-ligatures:none}
+@media(max-width:899px){#pages{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;align-items:flex-start}#pages figure{scroll-snap-align:start}#bar{top:auto;position:static}#save{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 4px 16px #0006;min-height:52px}}
+#how{margin-top:18px;max-width:65ch}#how ol{padding-left:1.3em;margin:8px 0 0}#how li{margin-bottom:6px}
+</style>
+<section id="right" class="g">
+<div id="bar" class="row"><p id="stat" role="status">Loading fonts…</p><div id="view" hidden><button id="v1" aria-pressed="true">Pages</button><button id="v2" aria-pressed="false">Print sheets</button></div><button id="save" class="go" disabled>Save PDF</button></div>
+<p id="msg" role="status"></p><div id="pages" tabindex="0" aria-label="Preview"></div>
+<div id="how"></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/marked@14.1.4/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="layout.js"></script><script src="app.js"></script>
+</body></html>
