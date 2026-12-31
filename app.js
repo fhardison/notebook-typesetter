@@ -1,6 +1,6 @@
 {
 const $ = i => document.getElementById(i), KEY = 'pocket-press-1';
-const SIZES = [['tn', "Traveler's", 110, 210], ['pp', 'Passport', 89, 124], ['fn', 'Field Notes', 88.9, 139.7, '3.5 × 5.5 in'], ['a6', 'A6', 105, 148], ['pk', 'Pocket', 90, 140], ['wk', 'Weeks', 95, 188], ['ps', 'Personal', 95, 171], ['ix', 'Index card', 76.2, 127, '3 × 5 in'], ['a5', 'A5', 148, 210], ['cu', 'Custom', 100, 160, 'Your size']];
+const SIZES = [['tn', "Traveler's", 110, 210], ['pp', 'Passport', 89, 124], ['fn', 'Field Notes', 88.9, 139.7, '3.5 × 5.5 in'], ['ql', 'Quarter letter', 107.95, 139.7, '4.25 × 5.5 in'], ['a6', 'A6', 105, 148], ['pk', 'Pocket', 90, 140], ['wk', 'Weeks', 95, 188], ['ps', 'Personal', 95, 171], ['ix', 'Index card', 76.2, 127, '3 × 5 in'], ['a5', 'A5', 148, 210], ['cu', 'Custom', 100, 160, 'Your size']];
 const PAPERS = [['letter', 'US Letter', 215.9, 279.4], ['a4', 'A4', 210, 297], ['legal', 'US Legal', 215.9, 355.6], ['tabloid', 'Tabloid 11 × 17', 279.4, 431.8], ['a3', 'A3', 297, 420], ['a5', 'A5', 148, 210]];
 const SAMPLE = `# Pocket guide
 

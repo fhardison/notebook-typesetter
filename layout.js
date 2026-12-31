@@ -265,6 +265,10 @@ function impose(count, o, paper) {
     const T = w => mid ? Math.min(len, w - gap) : w - gap;
     const V = (x, d) => { if (top > gap + .8) m.push([x, top - gap - (d ? Math.min(len, top - gap) : T(top)), x, top - gap, d]); if (bot > gap + .8) m.push([x, H - bot + gap, x, H - bot + gap + (d ? Math.min(len, bot - gap) : T(bot)), d]); };
     const Hz = y => { if (lft > gap + .8) m.push([lft - gap - T(lft), y, lft - gap, y]); if (rgt > gap + .8) m.push([W - rgt + gap, y, W - rgt + gap + T(rgt), y]); };
+    // No strip to cut off on either side: mark the cut with short ticks inside the page edges.
+    const room = w => w > gap + .8, tick = 7;
+    if (!room(top) && !room(bot)) xs.forEach(x => { if (x > .5 && x < W - .5) m.push([x, 0, x, tick], [x, H - tick, x, H]); });
+    if (!room(lft) && !room(rgt)) ys.forEach(y => { if (y > .5 && y < H - .5) m.push([0, y, tick, y], [W - tick, y, W, y]); });
     xs.forEach(x => { if (x > .5 && x < W - .5) V(x); }); ys.forEach(y => { if (y > .5 && y < H - .5) Hz(y); }); folds.forEach(x => V(x, 1));
     if (!mid) { const e = .1; if (wx > 1) { const x = lft > rgt ? lft - e : W - rgt + e; m.push([x, 0, x, H]); } if (wy > 1) m.push([0, H - bot + e, W, H - bot + e]); }
     return m;
