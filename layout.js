@@ -253,21 +253,30 @@ function impose(count, o, paper) {
     const S = o.sig || total;
     for (let a = 0; a < total; a += S) { const n = Math.min(S, total - a), N = n * 4, p = a * 4; for (let i = 0; i < n; i++) leaves.push({ f: [p + N - 2 * i, p + 2 * i + 1], b: [p + 2 * i + 2, p + N - 2 * i - 1] }); }
   } else for (let i = 0; i < total; i++) leaves.push({ f: [2 * i + 1], b: [2 * i + 2] });
-  const { W, H, c, r, k } = best, sheets = o.rep ? total : Math.ceil(total / k), x0 = (W - c * cw) / 2, y0 = (H - r * ch) / 2;
-  const rot = (o.flip === 'long') !== (H >= W), sides = [];
+  const { W, H, c, r, k } = best, sheets = o.rep ? total : Math.ceil(total / k), mid = o.pos === 'center', wx = Math.max(0, W - c * cw), wy = Math.max(0, H - r * ch), x0 = mid ? (W - c * cw) / 2 : 0, y0 = mid ? (H - r * ch) / 2 : 0;
+  // Backs mirror the fronts left to right, so they line up when the sheet turns like a book page.
+  // o.bk 'turn' rotates them for a printer that turns the sheet over its other edge.
+  const rot = o.bk === 'turn', edge = (H >= W) !== rot ? 'long' : 'short', sides = [];
+  const len = 5, gap = 1.2;
+  function marksFor(X0) {          // [x1,y1,x2,y2,dashed]
+    const m = [], xs = [...Array(c + 1).keys()].map(i => X0 + i * cw), ys = [...Array(r + 1).keys()].map(i => y0 + i * ch), folds = book ? xs.slice(0, c).map(x => x + o.w) : [];
+    const top = y0, bot = H - y0 - r * ch, lft = X0, rgt = W - X0 - c * cw;
+    // centered: short ticks. Corner: lines run right across the strip that gets cut off.
+    const T = w => mid ? Math.min(len, w - gap) : w - gap;
+    const V = (x, d) => { if (top > gap + .8) m.push([x, top - gap - (d ? Math.min(len, top - gap) : T(top)), x, top - gap, d]); if (bot > gap + .8) m.push([x, H - bot + gap, x, H - bot + gap + (d ? Math.min(len, bot - gap) : T(bot)), d]); };
+    const Hz = y => { if (lft > gap + .8) m.push([lft - gap - T(lft), y, lft - gap, y]); if (rgt > gap + .8) m.push([W - rgt + gap, y, W - rgt + gap + T(rgt), y]); };
+    xs.forEach(x => { if (x > .5 && x < W - .5) V(x); }); ys.forEach(y => { if (y > .5 && y < H - .5) Hz(y); }); folds.forEach(x => V(x, 1));
+    if (!mid) { const e = .1; if (wx > 1) { const x = lft > rgt ? lft - e : W - rgt + e; m.push([x, 0, x, H]); } if (wy > 1) m.push([0, H - bot + e, W, H - bot + e]); }
+    return m;
+  }
   for (let j = 0; j < sheets; j++) for (const side of ['f', 'b']) {
-    const cells = [];
+    const cells = [], X0 = side === 'f' ? x0 : W - c * cw - x0;
     for (let s = 0; s < k; s++) {
       const leaf = leaves[o.rep ? j : s * sheets + j]; if (!leaf) continue;
       const R = Math.floor(s / c), C = side === 'f' ? s % c : c - 1 - s % c;
-      leaf[side].forEach((n, i) => cells.push({ n, x: x0 + C * cw + i * o.w, y: y0 + R * ch }));
+      leaf[side].forEach((n, i) => cells.push({ n, x: X0 + C * cw + i * o.w, y: y0 + R * ch }));
     }
-    sides.push({ cells, rot: side === 'b' && rot, sheet: j + 1, side });
+    sides.push({ cells, marks: marksFor(X0), rot: side === 'b' && rot, sheet: j + 1, side });
   }
-  const marks = [], len = 5, gap = 1.2; // [x1,y1,x2,y2,dashed]
-  const V = (x, d) => { if (y0 > gap + .8) { const l = Math.min(len, y0 - gap); marks.push([x, y0 - gap - l, x, y0 - gap, d], [x, H - y0 + gap, x, H - y0 + gap + l, d]); } };
-  const Hz = y => { if (x0 > gap + .8) { const l = Math.min(len, x0 - gap); marks.push([x0 - gap - l, y, x0 - gap, y], [W - x0 + gap, y, W - x0 + gap + l, y]); } };
-  for (let i = 0; i <= c; i++) V(x0 + i * cw); for (let i = 0; i <= r; i++) Hz(y0 + i * ch);
-  if (book) for (let i = 0; i < c; i++) V(x0 + i * cw + o.w, 1);
-  return { fits: true, W, H, c, r, k, x0, y0, sides, sheets, total, marks, sigs: book && o.sig ? Math.ceil(total / o.sig) : 1 };
+  return { fits: true, W, H, c, r, k, x0, y0, wx, wy, edge, sides, sheets, total, sigs: book && o.sig ? Math.ceil(total / o.sig) : 1 };
 }

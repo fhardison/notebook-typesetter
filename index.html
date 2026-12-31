@@ -51,7 +51,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div class="seg" role="radiogroup" aria-label="Output"><label><input type="radio" name="mode" id="m1" value="single">Notebook-size pages</label><label><input type="radio" name="mode" id="m2" value="booklet">Fold-up booklet</label><label><input type="radio" name="mode" id="m3" value="cut">Loose pages to cut</label></div>
 <div class="f" id="paperbox">
 <label>Printer paper<select id="paper"></select></label>
-<label>Two-sided setting<select id="flip"><option value="long">Flip on long edge</option><option value="short">Flip on short edge</option></select></label>
+<label>Place on paper<select id="pos"><option value="edge">Against the edge</option><option value="center">Centered</option></select></label>
+<label>Back sides<select id="bk"><option value="up">Upright</option><option value="turn">Turned upside down</option></select></label>
 <label id="sigl">Sheets per fold<select id="sig"><option value="0">All in one</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
 <label class="ck" id="repl"><input type="checkbox" id="rep"><span>Print a complete copy in every space on the paper</span></label></div>
 <div class="f" id="custom" hidden><label>Width<input type="number" id="cw" min="1" step="any"></label><label>Height<input type="number" id="ch" min="1" step="any"></label><label>Unit<select id="cu"><option value="mm">mm</option><option value="in">inches</option></select></label></div>

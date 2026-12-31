@@ -41,7 +41,7 @@ This sample shows what works. Replace it with your own markdown.
 
 A line with only \`\\newpage\` starts a new page, as it did above this heading.
 `;
-const DEF = { size: 'tn', mode: 'single', paper: 'letter', flip: 'long', sig: '0', rep: false, cw: 100, ch: 160, cu: 'mm', fam: 'ser', fs: 9.5, lh: 1.35, mi: 11, mo: 8, mt: 9, mb: 12, pn: 'center', xp: 0, pat: 'dots', h1p: false };
+const DEF = { size: 'tn', mode: 'single', paper: 'letter', bk: 'up', pos: 'edge', sig: '0', rep: false, cw: 100, ch: 160, cu: 'mm', fam: 'ser', fs: 9.5, lh: 1.35, mi: 11, mo: 8, mt: 9, mb: 12, pn: 'center', xp: 0, pat: 'dots', h1p: false };
 const IDS = Object.keys(DEF).filter(k => k !== 'size' && k !== 'mode');
 $('sizes').innerHTML = SIZES.map(([id, n, w, h, l]) => `<label><input type="radio" name="size" id="s-${id}" value="${id}"><i style="width:${w * .5}px;height:${h * .5}px"></i><span><b>${n}</b><small>${l || w + ' × ' + h + ' mm'}</small></span></label>`).join('');
 $('paper').innerHTML = PAPERS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('');
@@ -84,6 +84,7 @@ async function render() {
   $('stat').textContent = bad ? 'Does not fit this paper' : pl(P.length, 'page') + (imp ? ' on ' + pl(imp.sheets, 'sheet') + ' of ' + paper[1] : ' at ' + R(o.w) + ' × ' + R(o.h) + ' mm');
   const m = [];
   if (bad) m.push(`This needs ${R(imp.cw)} × ${R(imp.ch)} mm of paper, which is larger than ${paper[1]}. Choose a bigger paper or a smaller notebook.`);
+  if (imp && !bad && o.pos === 'edge' && Math.min(o.mo, o.mt, o.mb) < 6) m.push('Some printers cannot print within 6 mm of the paper edge. Use margins of 6 mm or more, or center the pages on the paper.');
   if (P.length > before && !bad) m.push(`${pl(P.length - before, 'page')} added at the end to fill the last sheet.`);
   if (d.missing.length) m.push(`Left out, because these fonts do not have them: ${d.missing.slice(0, 20).join(' ')}`);
   if (d.images) m.push(`Images are not printed. ${d.images === 1 ? 'Its description appears' : 'Their descriptions appear'} instead.`);
@@ -99,7 +100,7 @@ function draw() {
   if (sheets) {
     const w = imp.W * MM, h = imp.H * MM, k = Math.min(1, 400 / h, (avail - 4) / w);
     for (const s of imp.sides) figs.push([`Sheet ${s.sheet}, ${s.side === 'f' ? 'front' : 'back'}`, [[w, h, k, () => {
-      const g = s.cells.map(c => `<g transform="translate(${R(c.x * MM)} ${R(c.y * MM)})"><rect width="${R(W)}" height="${R(H)}" fill="none" stroke="#1d3fb8" stroke-width=".7" stroke-dasharray="3 3" opacity=".5"/>${svgOps(P[c.n - 1])}</g>`).join('') + imp.marks.map(a => `<path d="M${R(a[0] * MM)} ${R(a[1] * MM)}L${R(a[2] * MM)} ${R(a[3] * MM)}" stroke="#111" stroke-width=".7"${a[4] ? ' stroke-dasharray="2 2"' : ''}/>`).join('');
+      const g = s.cells.map(c => `<g transform="translate(${R(c.x * MM)} ${R(c.y * MM)})"><rect width="${R(W)}" height="${R(H)}" fill="none" stroke="#1d3fb8" stroke-width=".7" stroke-dasharray="3 3" opacity=".5"/>${svgOps(P[c.n - 1])}</g>`).join('') + s.marks.map(a => `<path d="M${R(a[0] * MM)} ${R(a[1] * MM)}L${R(a[2] * MM)} ${R(a[3] * MM)}" stroke="#111" stroke-width=".7"${a[4] ? ' stroke-dasharray="2 2"' : ''}/>`).join('');
       return s.rot ? `<g transform="rotate(180 ${R(w / 2)} ${R(h / 2)})">${g}</g>` : g;
     }]]]);
   } else {
@@ -123,11 +124,11 @@ function steps(paper) {
   if (!imp) L = ['In the print dialog choose “Actual size” or 100%, and set the paper size to match the notebook page.', 'If your printer cannot take paper this small, use “Fold-up booklet” or “Loose pages to cut” instead.'];
   else if (!imp.fits) L = [];
   else {
-    const book = o.mode === 'booklet', trim = imp.x0 > .4 || imp.y0 > .4;
-    L = [`Print on ${paper[1]}, ${imp.W > imp.H ? 'landscape' : 'portrait'}, at “Actual size” or 100%.`, `Turn on two-sided printing and choose “flip on ${o.flip} edge”. Try one sheet first. If the back comes out upside down, change the setting on this page to match your printer.`];
-    if (imp.k > 1) L.push(`Keep the sheets stacked with sheet 1 on top and cut at the solid marks into ${imp.k} piles${trim ? ', trimming the edges as you go' : ''}.`, o.rep ? 'Each pile is one complete copy.' : `Put the piles together without turning them over: the top${imp.c > 1 ? '-left' : ''} pile stays on top and each next pile goes under it${imp.c > 1 ? ', reading left to right and down' : ''}.`);
-    else if (trim) L.push('Cut at the solid marks.');
-    if (book) L.push(imp.sigs > 1 ? `Count off groups of ${o.sig} sheets from the top. Fold each at the dashed marks with its lowest page number on the outside, then sew or staple the groups in order.` : 'Fold the stack at the dashed marks with page 1 on the outside, then staple or sew along the fold.', 'If the inner sheets stick out at the open edge, trim that edge once it is folded.');
+    const book = o.mode === 'booklet', nc = (imp.wx > .8) + (imp.wy > .8), trim = nc > 0, edges = o.pos === 'center' ? 'trimming all the outside edges' : imp.wx > .8 && imp.wy > .8 ? 'trimming the right side and the bottom' : imp.wx > .8 ? 'trimming the right side' : 'trimming the bottom';
+    L = [`Print on ${paper[1]}, ${imp.W > imp.H ? 'landscape' : 'portrait'}, at “Actual size” or 100%.`, `Turn on two-sided printing and choose “flip on ${imp.edge} edge”. Try one sheet first. If the back comes out upside down, choose “Turned upside down” under “Back sides” on this page.`];
+    if (imp.k > 1) L.push(`Keep the sheets stacked with sheet 1 on top and cut at the solid marks into ${imp.k} piles${trim ? ', ' + edges + ' as you go' : ''}.`, o.rep ? 'Each pile is one complete copy.' : `Put the piles together without turning them over: the top${imp.c > 1 ? '-left' : ''} pile stays on top and each next pile goes under it${imp.c > 1 ? ', reading left to right and down' : ''}.`);
+    else if (trim) L.push('With the fronts facing you, cut at the solid lines, ' + edges + '.');
+    if (book) L.push(imp.sigs > 1 ? `Count off groups of ${o.sig} sheets from the top. Fold each in half with its lowest page number on the outside, then sew or staple the groups in order.` : 'Fold the stack in half with page 1 on the outside, then staple or sew along the fold.', 'If the inner sheets stick out at the open edge, trim that edge once it is folded.');
   }
   $('how').innerHTML = L.length ? `<h2>${o.mode === 'booklet' ? 'Print, cut and fold' : o.mode === 'cut' ? 'Print and cut' : 'Print it'}</h2><ol>${L.map(x => `<li>${x}</li>`).join('')}</ol>` : '';
 }
@@ -158,7 +159,7 @@ async function makePDF() {
   else for (const s of imp.sides) {
     const w = imp.W * MM, h = imp.H * MM; let t = s.rot ? `-1 0 0 -1 ${n(w)} ${n(h)} cm\n` : '';
     for (const c of s.cells) t += `q 1 0 0 1 ${n(c.x * MM)} ${n(h - (c.y + o.h) * MM)} cm 0 0 ${n(W)} ${n(H)} re W n\n${cache[c.n - 1]}Q\n`;
-    t += '0 G 0.4 w\n' + imp.marks.map(a => `${a[4] ? '[2 2]' : '[]'} 0 d ${n(a[0] * MM)} ${n(h - a[1] * MM)} m ${n(a[2] * MM)} ${n(h - a[3] * MM)} l S\n`).join('');
+    t += '0 G 0.4 w\n' + s.marks.map(a => `${a[4] ? '[2 2]' : '[]'} 0 d ${n(a[0] * MM)} ${n(h - a[1] * MM)} m ${n(a[2] * MM)} ${n(h - a[3] * MM)} l S\n`).join('');
     add(w, h, t);
   }
   pdf.catalog.getOrCreateViewerPreferences().setPrintScaling(L.PrintScaling.None);
